@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kuiz Simpulan & Ikatan TKRS</title>
+
+<style>
+
+body{
+font-family:Arial, sans-serif;
+background:linear-gradient(#355e3b,#8fbf7a);
+margin:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+#game{
+background:#f3efe2;
+padding:30px;
+border-radius:12px;
+width:650px;
+box-shadow:0 5px 20px rgba(0,0,0,0.4);
+text-align:center;
+}
+
+h1{
+color:#264d2a;
+}
+
+button{
+padding:12px 18px;
+margin:8px;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+background:#3e6b3f;
+color:white;
+}
+
+button:hover{
+background:#2e4f2f;
+}
+
+.choice{
+display:block;
+width:100%;
+margin:8px 0;
+}
+
+.correct{
+background:#4CAF50!important;
+animation:pop .3s;
+}
+
+.wrong{
+background:#e74c3c!important;
+animation:shake .3s;
+}
+
+#timerBar{
+height:15px;
+background:#ddd;
+border-radius:10px;
+margin-bottom:10px;
+overflow:hidden;
+}
+
+#timer{
+height:100%;
+background:#4CAF50;
+width:100%;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+
+@keyframes pop{
+0%{transform:scale(1)}
+50%{transform:scale(1.1)}
+100%{transform:scale(1)}
+}
+
+#leaderboard{
+text-align:left;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<h1>Kuiz Simpulan & Ikatan TKRS</h1>
+
+<div id="startScreen">
+<p>Masukkan nama pemain</p>
+<input id="playerName" placeholder="Nama anda">
+<br><br>
+<button onclick="startGame()">Mula Permainan</button>
+</div>
+
+<div id="quiz" style="display:none">
+
+<div id="timerBar"><div id="timer"></div></div>
+
+<p id="progress"></p>
+
+<h2 id="question"></h2>
+
+<div id="choices"></div>
+
+<p id="rationale"></p>
+
+<p>Skor: <span id="score">0</span></p>
+
+<button id="nextBtn" onclick="nextQuestion()" style="display:none">Soalan Seterusnya</button>
+
+</div>
+
+<div id="result" style="display:none">
+
+<h2 id="finalScore"></h2>
+<h3 id="level"></h3>
+
+<div id="leaderboard">
+<h3>Leaderboard</h3>
+<ol id="scores"></ol>
+</div>
+
+<button onclick="location.reload()">Main Lagi</button>
+
+</div>
+
+</div>
+
+<script>
+
+const correctSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_8b3f6f8c45.mp3?filename=correct-2-46134.mp3");
+const wrongSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7342f.mp3?filename=error-126627.mp3");
+
+const questions=[
+
+{
+question:"Simpulan untuk menyambung dua tali sama saiz?",
+choices:["Buku Sila","Bunga Geti","Simpul Manuk","Ikatan Pengail"],
+answer:0,
+rationale:"Buku Sila digunakan untuk menyambung dua tali yang sama saiz."
+},
+
+{
+question:"Fungsi simpulan Angka Lapan?",
+choices:["Penahan hujung tali","Sambung tali","Gelung tengah","Ikat bot"],
+answer:0,
+rationale:"Angka Lapan bertindak sebagai penahan supaya tali tidak terkeluar."
+},
+
+{
+question:"Simpulan untuk tali berbeza saiz?",
+choices:["Bunga Geti","Buku Sila","Simpul Pulih","Belit Lucut"],
+answer:0,
+rationale:"Bunga Geti sesuai menyambung tali berbeza saiz."
+},
+
+{
+question:"Simpul Manuk biasanya digunakan untuk?",
+choices:["Memulakan ikatan pada kayu","Sambung tali","Gelung penyelamat","Memendekkan tali"],
+answer:0,
+rationale:"Simpul Manuk digunakan untuk memulakan ikatan pada tiang atau kayu."
+},
+
+{
+question:"Ikatan Tindih Kasih digunakan untuk?",
+choices:["Gelung penyelamat","Ikat kayu","Sambung tali","Tangga tali"],
+answer:0,
+rationale:"Tindih Kasih menghasilkan gelung yang tidak menjerut."
+},
+
+{
+question:"Simpul Pulih digunakan untuk?",
+choices:["Kuatkan tali rosak","Sambung tali","Ikat bot","Gelung tengah"],
+answer:0,
+rationale:"Simpul Pulih menguatkan bahagian tali yang lemah."
+},
+
+{
+question:"Ikatan untuk lantai gejet?",
+choices:["Lilit Kacang","Seraya","Serong","Silang Gunting"],
+answer:0,
+rationale:"Lilit Kacang digunakan untuk membuat permukaan lantai."
+},
+
+{
+question:"Ikatan mudah lucut?",
+choices:["Belit Lucut","Buku Sila","Pasdul","Simpul Manuk"],
+answer:0,
+rationale:"Belit Lucut mudah dilepaskan dengan menarik hujung tali."
+},
+
+{
+question:"Ikatan tangga tali?",
+choices:["Pasdul","Seraya","Serong","Silang Tungku"],
+answer:0,
+rationale:"Pasdul digunakan untuk membuat tangga tali."
+},
+
+{
+question:"Ikatan tiga kayu tripod?",
+choices:["Silang Tungku","Seraya","Serong","Pasdul"],
+answer:0,
+rationale:"Silang Tungku digunakan untuk membina tripod."
+}
+
+];
+
+let current=0;
+let score=0;
+let timer;
+let timeLeft=50;
+let player="";
+
+function startGame(){
+
+player=document.getElementById("playerName").value || "Pemain";
+
+document.getElementById("startScreen").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+let q=questions[current];
+
+document.getElementById("progress").innerText="Soalan "+(current+1)+"/10";
+document.getElementById("question").innerText=q.question;
+
+let html="";
+
+q.choices.forEach((c,i)=>{
+
+html+=`<button class="choice" onclick="answer(${i})">${c}</button>`;
+
+});
+
+document.getElementById("choices").innerHTML=html;
+document.getElementById("rationale").innerText="";
+document.getElementById("nextBtn").style.display="none";
+
+startTimer();
+
+}
+
+function startTimer(){
+
+timeLeft=50;
+
+timer=setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("timer").style.width=(timeLeft*2)+"%";
+
+if(timeLeft<=0){
+
+clearInterval(timer);
+answer(-1);
+
+}
+
+},1000);
+
+}
+
+function answer(i){
+
+clearInterval(timer);
+
+let q=questions[current];
+let buttons=document.querySelectorAll(".choice");
+
+buttons.forEach(b=>b.disabled=true);
+
+if(i===q.answer){
+
+buttons[i].classList.add("correct");
+score+=10;
+correctSound.play();
+
+}else{
+
+if(i>=0) buttons[i].classList.add("wrong");
+buttons[q.answer].classList.add("correct");
+wrongSound.play();
+
+}
+
+document.getElementById("score").innerText=score;
+document.getElementById("rationale").innerText=q.rationale;
+
+document.getElementById("nextBtn").style.display="inline-block";
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current<questions.length){
+
+showQuestion();
+
+}else{
+
+showResult();
+
+}
+
+}
+
+function showResult(){
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("finalScore").innerText="Jumlah Markah: "+score;
+
+let level="";
+
+if(score>=90) level="Pakar Simpulan";
+else if(score>=70) level="Mahir Ikatan";
+else if(score>=50) level="Perantis TKRS";
+else level="Perlu Latihan";
+
+document.getElementById("level").innerText=level;
+
+saveScore();
+
+}
+
+function saveScore(){
+
+let scores=JSON.parse(localStorage.getItem("tkrs_scores"))||[];
+
+scores.push({name:player,score:score});
+
+scores.sort((a,b)=>b.score-a.score);
+
+scores=scores.slice(0,5);
+
+localStorage.setItem("tkrs_scores",JSON.stringify(scores));
+
+let list="";
+
+scores.forEach(s=>{
+list+=`<li>${s.name} - ${s.score}</li>`;
+});
+
+document.getElementById("scores").innerHTML=list;
+
+}
+
+</script>
+
+</body>
+</html>
